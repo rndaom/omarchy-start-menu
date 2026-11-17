@@ -1296,7 +1296,9 @@ Item {
       visible: root.powerOpen
       width: Math.max(root.s(170), powerColumn.implicitWidth) + padding * 2
       height: powerColumn.implicitHeight + padding * 2
-      readonly property point anchorPoint: powerButton.mapToItem(panel.contentItem, powerButton.width, 0)
+      // Read again each time it opens and when the card moves or resizes,
+      // which mapToItem alone would not notice.
+      readonly property point anchorPoint: root.powerOpen && card.x + card.y + card.width + card.height + panel.width > -1 ? powerButton.mapToItem(panel.contentItem, powerButton.width, 0) : Qt.point(0, 0)
       x: Math.max(Style.gapsOut, Math.min(panel.width - width - Style.gapsOut, anchorPoint.x - width))
       y: Math.max(Style.gapsOut, anchorPoint.y - height - Style.spacing.sm)
       radius: Style.cornerRadius
@@ -1326,7 +1328,10 @@ Item {
       visible: root.profileOpen
       width: Math.max(root.s(170), profileColumn.implicitWidth) + padding * 2
       height: profileColumn.implicitHeight + padding * 2
-      readonly property point anchorPoint: profileButton.mapToItem(panel.contentItem, 0, 0)
+      // Read again each time it opens and when the card moves or resizes,
+      // which mapToItem alone would not notice. Read once, it stays at the
+      // corner of the screen, where the button was before the card was laid out.
+      readonly property point anchorPoint: root.profileOpen && card.x + card.y + card.width + card.height + panel.width > -1 ? profileButton.mapToItem(panel.contentItem, 0, 0) : Qt.point(0, 0)
       x: Math.max(Style.gapsOut, Math.min(panel.width - width - Style.gapsOut, anchorPoint.x))
       y: Math.max(Style.gapsOut, anchorPoint.y - height - Style.spacing.sm)
       radius: Style.cornerRadius
