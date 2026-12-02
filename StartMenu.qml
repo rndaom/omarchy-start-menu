@@ -243,18 +243,26 @@ Item {
     root.home()
     dockPinsProc.running = true
     sleepProc.running = true
-    root.opened = true
     // The overlay maps on the focused screen; the dock may have been clicked
     // on another.
-    var screens = Quickshell.screens
-    for (var i = 0; i < screens.length; i++) {
-      if (screens[i].name === root.payload.screen) panel.targetScreen = screens[i]
+    var requestedScreen = null
+    if (root.payload.screen) {
+      var screens = Quickshell.screens
+      for (var i = 0; i < screens.length; i++) {
+        if (screens[i].name === root.payload.screen) {
+          requestedScreen = screens[i]
+          break
+        }
+      }
     }
+    panel.screen = requestedScreen
+    root.opened = true
     Qt.callLater(function() { keyCatcher.forceActiveFocus() })
   }
 
   function close() {
     root.opened = false
+    panel.screen = null
     root.menuEntry = null
     root.uninstallEntry = null
     root.powerOpen = false
