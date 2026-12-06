@@ -25,7 +25,11 @@ PORTAL_PATH = "/org/freedesktop/portal/desktop"
 
 
 def choose(title):
-    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    except GLib.Error as err:
+        print(f"pick-picture: session bus unavailable: {err.message}", file=sys.stderr)
+        return None
     token = "start_menu_%d" % os.getpid()
     sender = bus.get_unique_name()[1:].replace(".", "_")
     request = "%s/request/%s/%s" % (PORTAL_PATH, sender, token)
@@ -39,8 +43,8 @@ def choose(title):
         loop.quit()
 
     # Subscribed before asking, so a quick answer is not missed.
-    bus.signal_subscribe(PORTAL, "org.freedesktop.portal.Request", "Response", request, None,
-                         Gio.DBusSignalFlags.NONE, on_response)
+    sub_id = bus.signal_subscribe(PORTAL, "org.freedesktop.portal.Request", "Response", request, None,
+                                  Gio.DBusSignalFlags.NONE, on_response)
 
     options = {
         "handle_token": GLib.Variant("s", token),
@@ -50,10 +54,16 @@ def choose(title):
     if os.path.isdir(pictures):
         options["current_folder"] = GLib.Variant("ay", (pictures + "\0").encode())
 
-    bus.call_sync(PORTAL, PORTAL_PATH, "org.freedesktop.portal.FileChooser", "OpenFile",
-                  GLib.Variant("(ssa{sv})", ("", title, options)), GLib.VariantType("(o)"),
-                  Gio.DBusCallFlags.NONE, -1, None)
+    try:
+        bus.call_sync(PORTAL, PORTAL_PATH, "org.freedesktop.portal.FileChooser", "OpenFile",
+                      GLib.Variant("(ssa{sv})", ("", title, options)), GLib.VariantType("(o)"),
+                      Gio.DBusCallFlags.NONE, -1, None)
+    except GLib.Error as err:
+        bus.signal_unsubscribe(sub_id)
+        print(f"pick-picture: file chooser unavailable: {err.message}", file=sys.stderr)
+        return None
     loop.run()
+    bus.signal_unsubscribe(sub_id)
     return chosen[0] if chosen else None
 
 
@@ -67,7 +77,12 @@ def main():
     if not uri:
         return 1
 
-    source = unquote(urlparse(uri).path)
+    parsed = urlparse(uri)
+    if parsed.scheme != "file" or not parsed.path:
+        print(f"pick-picture: unsupported URI: {uri}", file=sys.stderr)
+        return 1
+
+    source = unquote(parsed.path)
     folder = os.path.dirname(destination) or "."
     handle, partial = tempfile.mkstemp(prefix=".face-", dir=folder)
     try:

@@ -723,30 +723,30 @@ Item {
             root.setFilter(Util.editedFilter(event, root.filterText))
           } else if (root.lettersOpen && event.text && /^[a-z#]$/i.test(event.text)) {
             root.jumpTo(event.text === "#" ? "#" : event.text.toUpperCase())
-          } else if (key === Qt.Key_Left) {
+          } else if (!root.lettersOpen && key === Qt.Key_Left) {
             root.step("left")
-          } else if (key === Qt.Key_Right) {
+          } else if (!root.lettersOpen && key === Qt.Key_Right) {
             root.step("right")
-          } else if (event.key === Qt.Key_Up) {
+          } else if (!root.lettersOpen && event.key === Qt.Key_Up) {
             root.step("up")
-          } else if (event.key === Qt.Key_Down) {
+          } else if (!root.lettersOpen && event.key === Qt.Key_Down) {
             root.step("down")
-          } else if (event.key === Qt.Key_PageUp && root.selectedSection === "all") {
+          } else if (!root.lettersOpen && event.key === Qt.Key_PageUp && root.selectedSection === "all") {
             root.select("all", root.index - 10)
-          } else if (event.key === Qt.Key_PageDown && root.selectedSection === "all") {
+          } else if (!root.lettersOpen && event.key === Qt.Key_PageDown && root.selectedSection === "all") {
             root.select("all", root.index + 10)
-          } else if (event.key === Qt.Key_Home && root.selectedSection === "all" && !root.searching) {
+          } else if (!root.lettersOpen && event.key === Qt.Key_Home && root.selectedSection === "all" && !root.searching) {
             root.select("all", 0)
-          } else if (event.key === Qt.Key_End && root.selectedSection === "all" && !root.searching) {
+          } else if (!root.lettersOpen && event.key === Qt.Key_End && root.selectedSection === "all" && !root.searching) {
             root.select("all", allApps.count - 1)
-          } else if (event.key === Qt.Key_Tab && !root.searching) {
+          } else if (!root.lettersOpen && event.key === Qt.Key_Tab && !root.searching) {
             if (root.view === "all") root.home()
             else root.showAll()
-          } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+          } else if (!root.lettersOpen && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
             root.launch(root.entryAt(root.selectedSection, root.index))
-          } else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+          } else if (!root.lettersOpen && (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier)))) {
             root.openMenuForSelection()
-          } else if (event.key === Qt.Key_Delete) {
+          } else if (!root.lettersOpen && event.key === Qt.Key_Delete) {
             root.requestUninstall(root.entryAt(root.selectedSection, root.index))
           } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) > 32 && event.text.charCodeAt(0) !== 127
               && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
